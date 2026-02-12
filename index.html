@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Math Quiz: Addition Mastery</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f7f9fc; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 40px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; font-size: 2.5em; border-bottom: 8px solid #3498db; padding-bottom: 10px; }
+        
+        .input-group { margin-bottom: 30px; text-align: center; background: #ebf5fb; padding: 30px; border-radius: 20px; border: 3px dashed #3498db; }
+        input[type="text"] { padding: 15px; width: 80%; border: 3px solid #3498db; border-radius: 15px; font-size: 1.5em; text-align: center; outline: none; }
+
+        .section-header { background: #2980b9; color: white; padding: 20px; border-radius: 15px; margin: 45px 0 25px 0; }
+        .section-title { font-size: 1.8em; font-weight: bold; display: block; margin-bottom: 5px; }
+        .instruction { font-style: italic; font-size: 1.1em; color: #d6eaf8; }
+
+        .question-block { margin-bottom: 40px; padding: 30px; border-radius: 25px; background: #ffffff; border: 2px solid #d5dbdb; }
+        .question-text { font-size: 1.6em; font-weight: bold; color: #2c3e50; margin-bottom: 25px; display: block; line-height: 1.5; }
+
+        .options { display: flex; gap: 20px; flex-wrap: wrap; }
+        .options label { 
+            flex: 1; min-width: 220px; background: #fff; border: 5px solid #2ecc71; padding: 30px; 
+            border-radius: 25px; cursor: pointer; text-align: center; font-size: 1.6em; font-weight: 900; 
+            color: #27ae60; transition: 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+        .options input[type="radio"] { display: none; }
+
+        .options label:hover { background-color: #2ecc71; color: white; transform: translateY(-5px); }
+        .options input[type="radio"]:checked + label { 
+            background: #27ae60; color: white; border-color: #1e8449; 
+            box-shadow: 0 10px 25px rgba(46, 204, 113, 0.4); transform: scale(1.05);
+        }
+
+        .mega-submit { 
+            width: 100%; padding: 35px; background: linear-gradient(45deg, #3498db, #2980b9); 
+            color: white; border: none; border-radius: 60px; font-size: 2.5em; font-weight: 900; 
+            cursor: pointer; margin-top: 60px; box-shadow: 0 15px 30px rgba(52, 152, 219, 0.4);
+            text-transform: uppercase;
+        }
+
+        #result-page { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+        th, td { border: 1px solid #d5dbdb; padding: 18px; text-align: left; }
+        th { background-color: #34495e; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <h1>➕ Math 3rd Grading 1st Periodical Exam</h1>
+        
+        <div class="input-group">
+            <label style="font-size: 1.3em; font-weight: bold;">STUDENT NAME:</label><br><br>
+            <input type="text" id="student-name" placeholder="Type your name here...">
+        </div>
+
+        <div id="quiz-form"></div>
+        <button class="mega-submit" onclick="generateResult()">SUBMIT ANSWERS 🎯</button>
+    </div>
+
+    <div id="result-page">
+        <h1>📊 Exam Result</h1>
+        <h1>Math 3rd Grading 1st Periodical Exam</h1>
+        <div style="font-size: 1.5em; margin: 30px 0; background: #f4f6f7; padding: 30px; border-radius: 20px; text-align: center;">
+            <p><strong>Name:</strong> <span id="display-name" style="color: #2980b9;"></span></p>
+            <p><strong>Total Score:</strong> <span id="display-score" style="color: #e67e22; font-size: 2em;"></span> / 25</p>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Question</th>
+                    <th>Your Answer</th>
+                    <th>Correct Answer</th>
+                </tr>
+            </thead>
+            <tbody id="result-table-body"></tbody>
+        </table>
+        <button class="mega-submit" style="background:#7f8c8d;" onclick="location.Print()">Print Result</button>
+    </div>
+</div>
+
+<script>
+const myQuestions = [
+    // --- TERMINOLOGY (1-5) ---
+    { cat: "Addition Concepts", instruction: "Identify the parts and symbols of addition.", q: "What is the name of the symbol (+) used in addition?", a: "Plus sign", opts: ["Plus sign", "Equal sign"] },
+    { cat: "Addition Concepts", instruction: "Identify the parts.", q: "What do you call the numbers being added together?", a: "Addends", opts: ["Addends", "Sum"] },
+    { cat: "Addition Concepts", instruction: "Identify the parts.", q: "What is the answer to an addition problem called?", a: "Sum", opts: ["Difference", "Sum"] },
+    { cat: "Addition Concepts", instruction: "Identify the parts.", q: "In the equation 7 + 2 = 9, which number is the 'Sum'?", a: "9", opts: ["7 and 2", "9"] },
+    { cat: "Addition Concepts", instruction: "Identify the parts.", q: "What process involves combining two or more numbers?", a: "Addition", opts: ["Addition", "Subtraction"] },
+
+    // --- PROPERTIES (6-15) ---
+    { cat: "Properties of Addition", instruction: "Identify which addition property is shown.", q: "What property is shown here: 25 + 0 = 25?", a: "Identity Property", opts: ["Identity Property", "Order Property"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "Changing the order of the addends does not change the sum (4 + 5 = 5 + 4).", a: "Order Property", opts: ["Order Property", "Grouping Property"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "Changing the group of the addends does not change the sum.", a: "Grouping Property", opts: ["Order Property", "Grouping Property"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "Another name for the 'Order Property of Addition' is:", a: "Commutative Property", opts: ["Commutative Property", "Associative Property"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "Another name for the 'Grouping Property of Addition' is:", a: "Associative Property", opts: ["Associative Property", "Commutative Property"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "Fill in the blank: 82 + ___ = 82", a: "0", opts: ["0", "1"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "(1 + 2) + 3 = 1 + (2 + 3) is an example of:", a: "Grouping Property", opts: ["Grouping Property", "Identity Property"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "Fill in the blank: 50 + 20 = 20 + ___", a: "50", opts: ["50", "70"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "In the Zero Property, the sum of any number and zero is:", a: "The number itself", opts: ["Zero", "The number itself"] },
+    { cat: "Properties of Addition", instruction: "Properties", q: "0 + 500 = 500 shows the ___ Property.", a: "Identity Property", opts: ["Identity Property", "Grouping Property"] },
+
+    // --- REGROUPING (16-25) ---
+    { cat: "Addition with Regrouping", instruction: "Solve the problems using the regrouping (carrying) method.", q: "Solve: 48 + 25 = ?", a: "73", opts: ["73", "63"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "Solve: 167 + 124 = ?", a: "291", opts: ["291", "281"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "When the sum in one column is 10 or more, we use ___.", a: "Regrouping", opts: ["Regrouping", "Subtracting"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "Solve: 359 + 142 = ?", a: "501", opts: ["501", "491"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "Solve: 78 + 22 = ?", a: "100", opts: ["100", "90"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "Solve: 556 + 265 = ?", a: "821", opts: ["821", "811"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "Solve: 899 + 11 = ?", a: "910", opts: ["910", "900"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "Solve: 125 + 175 = ?", a: "300", opts: ["300", "290"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "When adding 3-digit numbers, which place value do we start with?", a: "Ones", opts: ["Ones", "Hundreds"] },
+    { cat: "Addition with Regrouping", instruction: "Regrouping", q: "Solve: 444 + 556 = ?", a: "1000", opts: ["1000", "990"] }
+];
+
+function loadQuiz() {
+    const form = document.getElementById('quiz-form');
+    let currentCat = "";
+    myQuestions.forEach((item, i) => {
+        let catHeader = "";
+        if(item.cat !== currentCat) {
+            currentCat = item.cat;
+            catHeader = `<div class="section-header"><span class="section-title">${currentCat}</span><span class="instruction">Instruction: ${item.instruction}</span></div>`;
+        }
+        form.innerHTML += `${catHeader}<div class="question-block"><span class="question-text">${i+1}. ${item.q}</span><div class="options">
+            <input type="radio" name="q${i}" id="q${i}_o0" value="${item.opts[0]}"><label for="q${i}_o0">${item.opts[0]}</label>
+            <input type="radio" name="q${i}" id="q${i}_o1" value="${item.opts[1]}"><label for="q${i}_o1">${item.opts[1]}</label>
+        </div></div>`;
+    });
+}
+
+function generateResult() {
+    const name = document.getElementById('student-name').value;
+    if (!name) { alert("Please enter your name!"); return; }
+    let score = 0;
+    const tableBody = document.getElementById('result-table-body');
+    tableBody.innerHTML = "";
+    myQuestions.forEach((item, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const userAns = selected ? selected.value : "No Answer";
+        const isCorrect = userAns === item.a;
+        if (isCorrect) score++;
+        tableBody.innerHTML += `<tr><td>${i+1}</td><td>${item.q}</td><td>${userAns}</td><td class="${isCorrect ? 'correct' : 'wrong'}">${item.a}</td></tr>`;
+    });
+    document.getElementById('display-name').innerText = name;
+    document.getElementById('display-score').innerText = score;
+    document.getElementById('quiz-ui').style.display = "none";
+    document.getElementById('result-page').style.display = "block";
+    window.scrollTo(0, 0);
+}
+loadQuiz();
+</script>
+
+</body>
+</html>
